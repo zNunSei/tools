@@ -24,7 +24,11 @@ Pré-requisitos no Windows: Git, GitHub CLI autenticado (`gh auth login`), Pytho
    powershell -ExecutionPolicy Bypass -File .\setup-tools.ps1
    ```
    *(O `setup-tools.ps1` baixa `artcraft-bin-win-x64.zip` da Release `v1.0.0` para `bin/`, instala `omnibridge-mcp` e prepara o `freellmapi`.)*
-3. **Configurar segredos e Google Drive**:
+3. **Clonar a memória declarativa (`bank-memory`)**:
+   ```powershell
+   git clone https://github.com/zNunSei/bank-memory.git C:\Projetos\bank-memory
+   ```
+4. **Configurar segredos e Google Drive**:
    - Criar `C:\Projetos\tools\freellmapi\.env` com `FREELLMAPI_API_KEY=...`.
    - Autenticar os plugins `gdrive`, `gdocs` e `gsheets` no Antigravity (pasta raiz `Projetos`: `1hH8CvDXe1mCm4EA41xI4itt73Lh1JTeW`).
 4. **Iniciar e validar**:
