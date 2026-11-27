@@ -46,4 +46,10 @@ if (-not (Test-Path (Join-Path $FreeLlmDir "node_modules"))) {
     Write-Host "  [OK] FreeLLMAPI node_modules já presente." -ForegroundColor DarkGray
 }
 
-Write-Host "`nSetup concluído! Crie seu freellmapi/.env com FREELLMAPI_API_KEY antes de iniciar." -ForegroundColor Cyan
+$EnvPath = Join-Path $FreeLlmDir ".env"
+if (-not (Test-Path $EnvPath)) {
+    Write-Host "`n[AÇÃO NECESSÁRIA / AVISO AO ANTIGRAVITY]" -ForegroundColor Red
+    Write-Host "O arquivo $EnvPath não existe! Peça ao usuário para criar este arquivo com FREELLMAPI_API_KEY=... antes de iniciar o FreeLLMAPI." -ForegroundColor Yellow
+} else {
+    Write-Host "`nSetup concluído com sucesso! (.env já configurado)" -ForegroundColor Cyan
+}
