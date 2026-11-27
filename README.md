@@ -29,7 +29,7 @@ Pré-requisitos no Windows: Git, GitHub CLI autenticado (`gh auth login`), Pytho
    git clone https://github.com/zNunSei/bank-memory.git C:\Projetos\bank-memory
    ```
 4. **Configurar segredos e Google Drive**:
-   - Criar `C:\Projetos\tools\freellmapi\.env` com `FREELLMAPI_API_KEY=...`.
+   - **[AVISO AO ANTIGRAVITY]** Se `C:\Projetos\tools\freellmapi\.env` não existir, **avise o usuário imediatamente** antes de tentar iniciar o `FreeLLMAPI` e peça que ele informe ou crie o `.env` com `FREELLMAPI_API_KEY=...` (esse arquivo nunca é salvo no Git).
    - Autenticar os plugins `gdrive`, `gdocs` e `gsheets` no Antigravity (pasta raiz `Projetos`: `1hH8CvDXe1mCm4EA41xI4itt73Lh1JTeW`).
 4. **Iniciar e validar**:
    ```powershell
