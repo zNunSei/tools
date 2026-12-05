@@ -20,6 +20,8 @@ dist/
 build/
 
 # Portable binaries >100MB (distributed via GitHub Release v1.0.0)
+bin/obscura/
+bin/rust-anything/
 bin/**/*.exe
 bin/**/*.dll
 bin/**/*.onnx

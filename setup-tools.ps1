@@ -23,6 +23,119 @@ if (-not (Test-Path $BinCheck)) {
     Write-Host "  [OK] Binários ArtCraft já presentes." -ForegroundColor DarkGray
 }
 
+# 1b. Baixar Obscura CLI (variante padrão com renderização, sem stealth)
+$ObscuraVersion = "v0.2.8"
+$ObscuraUrl = "https://github.com/h4ckf0r0day/obscura/releases/download/v0.2.8/obscura-x86_64-windows.zip"
+$ObscuraExpectedSha256 = "467bce9ce8b3c8dbc5759b0da3aa22737b6d2ceba50c819bb602093768a54417"
+$ObscuraDir = Join-Path $ToolsDir "bin\obscura"
+$ObscuraExe = Join-Path $ObscuraDir "obscura.exe"
+$ObscuraWorkerExe = Join-Path $ObscuraDir "obscura-worker.exe"
+
+if (-not ((Test-Path $ObscuraExe) -and (Test-Path $ObscuraWorkerExe))) {
+    Write-Host "Baixando Obscura $ObscuraVersion (Windows x64)..." -ForegroundColor Yellow
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $ProgressPreference = "SilentlyContinue"
+    $ObscuraZip = Join-Path $env:TEMP "obscura-$ObscuraVersion-windows.zip"
+    try {
+        Invoke-WebRequest -Uri $ObscuraUrl -OutFile $ObscuraZip -UseBasicParsing
+        $ActualSha256 = (Get-FileHash -Path $ObscuraZip -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($ActualSha256 -ne $ObscuraExpectedSha256) {
+            throw "Falha na verificação SHA256 do Obscura. Esperado: $ObscuraExpectedSha256 | Obtido: $ActualSha256"
+        }
+        if (-not (Test-Path $ObscuraDir)) {
+            New-Item -ItemType Directory -Path $ObscuraDir -Force | Out-Null
+        }
+        Expand-Archive -Path $ObscuraZip -DestinationPath $ObscuraDir -Force
+
+        if (-not ((Test-Path $ObscuraExe) -and (Test-Path $ObscuraWorkerExe))) {
+            $SubDirs = @(Get-ChildItem -Path $ObscuraDir -Directory)
+            if ($SubDirs.Count -eq 1) {
+                Get-ChildItem -Path $SubDirs[0].FullName -Force | Move-Item -Destination $ObscuraDir -Force
+                Remove-Item -Path $SubDirs[0].FullName -Force -Recurse
+            }
+        }
+        if (-not ((Test-Path $ObscuraExe) -and (Test-Path $ObscuraWorkerExe))) {
+            throw "obscura.exe ou obscura-worker.exe não encontrado após extração em $ObscuraDir"
+        }
+        Write-Host "  [OK] Obscura $ObscuraVersion instalado e verificado (SHA256)." -ForegroundColor Green
+    } finally {
+        Remove-Item $ObscuraZip -Force -ErrorAction SilentlyContinue
+    }
+} else {
+    Write-Host "  [OK] Obscura já presente em $ObscuraDir." -ForegroundColor DarkGray
+}
+
+$UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
+$UserPathEntries = @()
+if ($UserPath) {
+    $UserPathEntries = @($UserPath -split ";" | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" })
+}
+if (-not ($UserPathEntries | Where-Object { $_.TrimEnd("\").Equals($ObscuraDir.TrimEnd("\"), [System.StringComparison]::OrdinalIgnoreCase) })) {
+    $NewUserPath = ($UserPathEntries + $ObscuraDir) -join ";"
+    [Environment]::SetEnvironmentVariable("Path", $NewUserPath, "User")
+    Write-Host "  [OK] $ObscuraDir adicionado ao PATH do usuário." -ForegroundColor Green
+}
+$SessionPathEntries = @($env:Path -split ";" | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" })
+if (-not ($SessionPathEntries | Where-Object { $_.TrimEnd("\").Equals($ObscuraDir.TrimEnd("\"), [System.StringComparison]::OrdinalIgnoreCase) })) {
+    $env:Path = "$env:Path;$ObscuraDir"
+}
+
+# 1c. Baixar Rust Anything CLI (v5.1.1, modo CLI-only sem MCP)
+$RustAnythingVersion = "v5.1.1"
+$RustAnythingUrl = "https://github.com/erkamyaman/rust-anything/releases/download/v5.1.1/rust-anything-v5.1.1-x86_64-pc-windows-msvc.zip"
+$RustAnythingExpectedSha256 = "cc363391d5f7bc785cc06431e7f2dfa38e08fa8c63a25be960963d62ccf65ee9"
+$RustAnythingDir = Join-Path $ToolsDir "bin\rust-anything"
+$RustAnythingExe = Join-Path $RustAnythingDir "rust-anything.exe"
+
+if (-not (Test-Path $RustAnythingExe)) {
+    Write-Host "Baixando Rust Anything $RustAnythingVersion (Windows x64)..." -ForegroundColor Yellow
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $ProgressPreference = "SilentlyContinue"
+    $RustAnythingZip = Join-Path $env:TEMP "rust-anything-$RustAnythingVersion-windows.zip"
+    try {
+        Invoke-WebRequest -Uri $RustAnythingUrl -OutFile $RustAnythingZip -UseBasicParsing
+        $ActualSha256 = (Get-FileHash -Path $RustAnythingZip -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($ActualSha256 -ne $RustAnythingExpectedSha256) {
+            throw "Falha na verificação SHA256 do Rust Anything. Esperado: $RustAnythingExpectedSha256 | Obtido: $ActualSha256"
+        }
+        if (-not (Test-Path $RustAnythingDir)) {
+            New-Item -ItemType Directory -Path $RustAnythingDir -Force | Out-Null
+        }
+        Expand-Archive -Path $RustAnythingZip -DestinationPath $RustAnythingDir -Force
+
+        if (-not (Test-Path $RustAnythingExe)) {
+            $SubDirs = @(Get-ChildItem -Path $RustAnythingDir -Directory)
+            if ($SubDirs.Count -eq 1) {
+                Get-ChildItem -Path $SubDirs[0].FullName -Force | Move-Item -Destination $RustAnythingDir -Force
+                Remove-Item -Path $SubDirs[0].FullName -Force -Recurse
+            }
+        }
+        if (-not (Test-Path $RustAnythingExe)) {
+            throw "rust-anything.exe não encontrado após extração em $RustAnythingDir"
+        }
+        Write-Host "  [OK] Rust Anything $RustAnythingVersion instalado e verificado (SHA256)." -ForegroundColor Green
+    } finally {
+        Remove-Item $RustAnythingZip -Force -ErrorAction SilentlyContinue
+    }
+} else {
+    Write-Host "  [OK] Rust Anything já presente em $RustAnythingDir." -ForegroundColor DarkGray
+}
+
+$UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
+$UserPathEntries = @()
+if ($UserPath) {
+    $UserPathEntries = @($UserPath -split ";" | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" })
+}
+if (-not ($UserPathEntries | Where-Object { $_.TrimEnd("\").Equals($RustAnythingDir.TrimEnd("\"), [System.StringComparison]::OrdinalIgnoreCase) })) {
+    $NewUserPath = ($UserPathEntries + $RustAnythingDir) -join ";"
+    [Environment]::SetEnvironmentVariable("Path", $NewUserPath, "User")
+    Write-Host "  [OK] $RustAnythingDir adicionado ao PATH do usuário." -ForegroundColor Green
+}
+$SessionPathEntries = @($env:Path -split ";" | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" })
+if (-not ($SessionPathEntries | Where-Object { $_.TrimEnd("\").Equals($RustAnythingDir.TrimEnd("\"), [System.StringComparison]::OrdinalIgnoreCase) })) {
+    $env:Path = "$env:Path;$RustAnythingDir"
+}
+
 # 2. Instalar OmniBridge MCP
 Write-Host "Instalando omnibridge-mcp..." -ForegroundColor Yellow
 pip install -e (Join-Path $ToolsDir "omnibridge-mcp") --quiet

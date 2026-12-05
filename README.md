@@ -4,7 +4,7 @@ Repositório privado de uso pessoal com os runtimes e binários locais do ecossi
 
 - `freellmapi/`: roteador local OpenAI-compatible na porta `3001` (preserva cota nativa do Antigravity).
 - `omnibridge-mcp/`: servidor MCP para controle ao vivo de AutoCAD, Civil 3D, Revit e QGIS.
-- `bin/`: binários portáteis ArtCraft (`cadcraft`, `wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft`, `photocraft`), distribuídos via GitHub Release `v1.0.0` por excederem 100 MB.
+- `bin/`: binários portáteis ArtCraft (`cadcraft`, `wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft`, `photocraft`), distribuídos via GitHub Release `v1.0.0` por excederem 100 MB, `obscura/` (`v0.2.8`, variante padrão com renderização e sem stealth, baixado da release oficial com validação SHA256) e `rust-anything/` (`v5.1.1`, modo CLI-only sem MCP, baixado da release oficial com validação SHA256).
 
 ## Instalação completa em um computador novo (para usuário ou agente Antigravity)
 
@@ -23,7 +23,7 @@ Pré-requisitos no Windows: Git, GitHub CLI autenticado (`gh auth login`), Pytho
    cd C:\Projetos\tools
    powershell -ExecutionPolicy Bypass -File .\setup-tools.ps1
    ```
-   *(O `setup-tools.ps1` baixa `artcraft-bin-win-x64.zip` da Release `v1.0.0` para `bin/`, instala `omnibridge-mcp` e prepara o `freellmapi`.)*
+   *(O `setup-tools.ps1` baixa `artcraft-bin-win-x64.zip` da Release `v1.0.0` para `bin/`, baixa e valida o Obscura `v0.2.8` em `bin/obscura/` e o Rust Anything `v5.1.1` em `bin/rust-anything/` adicionando-os ao `PATH` do usuário, instala `omnibridge-mcp` e prepara o `freellmapi`.)*
 3. **Clonar a memória declarativa (`bank-memory`)**:
    ```powershell
    git clone https://github.com/zNunSei/bank-memory.git C:\Projetos\bank-memory
