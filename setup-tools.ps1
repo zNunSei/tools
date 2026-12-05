@@ -15,7 +15,7 @@ $BinCheck = Join-Path $ToolsDir "bin\cadcraft\cadcraft-0.20.1-windows-x64-portab
 if (-not (Test-Path $BinCheck)) {
     Write-Host "Baixando binários ArtCraft da GitHub Release..." -ForegroundColor Yellow
     $ZipPath = Join-Path $ToolsDir "artcraft-bin-win-x64.zip"
-    gh release download v1.0.0 --repo zNunSei/projetos-tools --pattern "artcraft-bin-win-x64.zip" --dir $ToolsDir --clobber
+    gh release download v1.0.0 --repo zNunSei/tools --pattern "artcraft-bin-win-x64.zip" --dir $ToolsDir --clobber
     Expand-Archive -Path $ZipPath -DestinationPath (Join-Path $ToolsDir "bin") -Force
     Remove-Item $ZipPath -Force
     Write-Host "  [OK] Binários ArtCraft extraídos em $ToolsDir\bin" -ForegroundColor Green
