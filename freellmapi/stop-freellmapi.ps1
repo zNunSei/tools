@@ -1,5 +1,5 @@
 Write-Host "Stopping FreeLLMAPI server..." -ForegroundColor Cyan
-python C:\Projetos\agent-toolkit\freellmapi-router\scripts\call_freellmapi.py --stop
+python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --stop
 $conns = Get-NetTCPConnection -LocalPort 3001 -ErrorAction SilentlyContinue
 if ($conns) {
     foreach ($c in $conns) {

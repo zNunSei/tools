@@ -8,7 +8,7 @@ param()
 $ErrorActionPreference = "Stop"
 $ToolsDir = $PSScriptRoot
 
-Write-Host "=== Configurando C:\Projetos\tools ===" -ForegroundColor Cyan
+Write-Host "=== Configurando C:\Agentes\tools ===" -ForegroundColor Cyan
 
 # 1. Baixar binários ArtCraft da GitHub Release se não existirem
 $BinCheck = Join-Path $ToolsDir "bin\cadcraft\cadcraft-0.20.1-windows-x64-portable\cadcraft-cli.exe"

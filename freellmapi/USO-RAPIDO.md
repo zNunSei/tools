@@ -1,13 +1,13 @@
 # Guia Rápido — FreeLLMAPI
 
-O **FreeLLMAPI** está instalado e compilado nesta pasta (`C:\Projetos\agent-toolkit\FreeLLMAPI`), incluindo uma versão portátil do Node.js v22 em `.tools\node`.
+O **FreeLLMAPI** está instalado e compilado nesta pasta (`C:\Agentes\tools\freellmapi`), incluindo uma versão portátil do Node.js v22 em `.tools\node`.
 
 ## 1. Como iniciar
 
 - **Clique duplo** em `start-freellmapi.bat`, **ou**
 - Pelo terminal (PowerShell):
   ```powershell
-  cd C:\Projetos\agent-toolkit\FreeLLMAPI
+  cd C:\Agentes\tools\freellmapi
   .\start-freellmapi.ps1
   ```
 - Para rodar em modo desenvolvimento (com hot-reload do Vite na porta `5173`):
@@ -46,7 +46,7 @@ print(response.choices[0].message.content)
 ### Agentes de código (Claude Code, Codex, Gemini CLI, Cursor, etc.)
 Você também pode configurar agentes automaticamente usando a CLI incluída:
 ```powershell
-$env:PATH = "C:\Projetos\agent-toolkit\FreeLLMAPI\.tools\node;$env:PATH"
+$env:PATH = "C:\Agentes\tools\freellmapi\.tools\node;$env:PATH"
 node cli\dist\index.js --help
 ```
 
