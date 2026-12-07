@@ -16,8 +16,8 @@ import argparse
 import subprocess
 from pathlib import Path
 
-_TOOLS_FREELLMAPI = Path(r"C:\Projetos\tools\freellmapi")
-FREELLMAPI_DIR = _TOOLS_FREELLMAPI if _TOOLS_FREELLMAPI.exists() else Path(r"C:\Projetos\agent-toolkit\FreeLLMAPI")
+_TOOLS_FREELLMAPI = Path(r"C:\Agentes\tools\freellmapi")
+FREELLMAPI_DIR = _TOOLS_FREELLMAPI if _TOOLS_FREELLMAPI.exists() else Path(r"C:\Agentes\tools\freellmapi")
 NODE_EXE = FREELLMAPI_DIR / ".tools" / "node" / "node.exe"
 if not NODE_EXE.exists():
     import shutil

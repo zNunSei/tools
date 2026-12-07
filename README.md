@@ -1,4 +1,4 @@
-# Tools (`C:\Projetos\tools`)
+# Tools (`C:\Agentes\tools`)
 
 Repositório público com os runtimes e binários locais do ecossistema Antigravity:
 
@@ -12,29 +12,29 @@ Pré-requisitos no Windows: Git, GitHub CLI autenticado (`gh auth login`), Pytho
 
 1. **Instalar skills, submódulos e regras (`agent-toolkit`)**:
    ```powershell
-   git clone --recurse-submodules https://github.com/zNunSei/agent-toolkit.git C:\Projetos\agent-toolkit
-   cd C:\Projetos\agent-toolkit
+   git clone --recurse-submodules https://github.com/zNunSei/agent-toolkit.git C:\Agentes\agent-toolkit
+   cd C:\Agentes\agent-toolkit
    powershell -ExecutionPolicy Bypass -File .\setup.ps1
    git config core.hooksPath .githooks
    ```
 2. **Instalar ferramentas e binários (`tools`)**:
    ```powershell
-   git clone https://github.com/zNunSei/tools.git C:\Projetos\tools
-   cd C:\Projetos\tools
+   git clone https://github.com/zNunSei/tools.git C:\Agentes\tools
+   cd C:\Agentes\tools
    powershell -ExecutionPolicy Bypass -File .\setup-tools.ps1
    ```
    *(O `setup-tools.ps1` baixa `artcraft-bin-win-x64.zip` da Release `v1.0.0` para `bin/`, baixa e valida o Obscura `v0.2.8` em `bin/obscura/` e o Rust Anything `v5.1.1` em `bin/rust-anything/` adicionando-os ao `PATH` do usuário, instala `omnibridge-mcp` e prepara o `freellmapi`.)*
 3. **Clonar a memória declarativa opcional (`bank-memory`, privado)**:
    ```powershell
-   git clone https://github.com/zNunSei/bank-memory.git C:\Projetos\bank-memory
+   git clone https://github.com/zNunSei/bank-memory.git C:\Agentes\bank-memory
    ```
 4. **Configurar segredos e Google Drive**:
-   - Se `C:\Projetos\tools\freellmapi\.env` não existir, crie-o com `FREELLMAPI_API_KEY=...` antes de iniciar o `FreeLLMAPI` (esse arquivo nunca é salvo no Git).
+   - Se `C:\Agentes\tools\freellmapi\.env` não existir, crie-o com `FREELLMAPI_API_KEY=...` antes de iniciar o `FreeLLMAPI` (esse arquivo nunca é salvo no Git).
    - Autentique os plugins `gdrive`, `gdocs` e `gsheets` no Antigravity se usar pastas pessoais (IDs privados ficam em `bank-memory`).
 5. **Iniciar e validar**:
    ```powershell
-   python C:\Projetos\agent-toolkit\cli-generator\scripts\ecosystem.py server start
-   python C:\Projetos\agent-toolkit\cli-generator\scripts\ecosystem.py audit
+   python C:\Agentes\agent-toolkit\cli-generator\scripts\ecosystem.py server start
+   python C:\Agentes\agent-toolkit\cli-generator\scripts\ecosystem.py audit
    ```
 
 ## Licenças de terceiros

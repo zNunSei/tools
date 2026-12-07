@@ -22,11 +22,11 @@ Delegates heavy reasoning, code generation, and analysis to the local FreeLLMAPI
 
 ```bash
 # Query FreeLLMAPI with smart model and stacked compression
-python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "<prompt>"
+python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "<prompt>"
 
 # Check server status and healthy providers
-python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --status
+python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --status
 
 # Explicit server stop (only when user asks)
-python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --stop
+python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --stop
 ```

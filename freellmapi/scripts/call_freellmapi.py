@@ -32,8 +32,8 @@ try:
 except Exception:
     HEADROOM_AVAILABLE = False
 
-_TOOLS_FREELLMAPI = Path(r"C:\Projetos\tools\freellmapi")
-FREELLMAPI_DIR = _TOOLS_FREELLMAPI if _TOOLS_FREELLMAPI.exists() else Path(r"C:\Projetos\agent-toolkit\FreeLLMAPI")
+_TOOLS_FREELLMAPI = Path(r"C:\Agentes\tools\freellmapi")
+FREELLMAPI_DIR = _TOOLS_FREELLMAPI if _TOOLS_FREELLMAPI.exists() else Path(r"C:\Agentes\tools\freellmapi")
 ENV_FILE = FREELLMAPI_DIR / ".env"
 NODE_EXE = FREELLMAPI_DIR / ".tools" / "node" / "node.exe"
 SERVER_ENTRY = FREELLMAPI_DIR / "server" / "dist" / "index.js"
@@ -383,7 +383,7 @@ def main() -> int:
         print(
             "ERROR: FREELLMAPI_API_KEY is not set. Open http://localhost:3001, "
             "add your provider keys, copy the Unified API Key, and add "
-            "FREELLMAPI_API_KEY=freellmapi-... to C:\\Projetos\\skills\\FreeLLMAPI\\.env",
+            "FREELLMAPI_API_KEY=freellmapi-... to C:\\Agentes\\tools\\freellmapi\\.env",
             file=sys.stderr,
         )
         if args.close_after:
