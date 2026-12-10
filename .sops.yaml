@@ -1,0 +1,18 @@
+# SOPS Configuration for tools/
+# Uses standard age X25519 keys for encryption at rest
+# Key pair: age1p5cz0tcq352gjya8xvyts57ejqrxy02gyd8stku82y6km2f4wsrqnxh9km
+#
+# Private key location: C:\Agentes\tools\freellmapi\age_standard.key
+#
+# Usage:
+#   sops --encrypt --output .env.enc freellmapi\.env.example
+#   sops --decrypt .env.enc > .env  # (requires private key accessible)
+#
+# To generate new keys:
+#   age-keygen -pq=false -o age_standard.key
+
+creation_rules:
+  - path_regex: \.env.*$
+    age: age1p5cz0tcq352gjya8xvyts57ejqrxy02gyd8stku82y6km2f4wsrqnxh9km
+  - path_regex: \.session_email$
+    age: age1p5cz0tcq352gjya8xvyts57ejqrxy02gyd8stku82y6km2f4wsrqnxh9km
