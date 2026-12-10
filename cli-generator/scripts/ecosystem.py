@@ -11,7 +11,7 @@ Commands:
     ecosystem review [--staged]     -> Adversarial review gate (Octopus/Karpathy/Superpowers)
     ecosystem commit                -> Generate clean conventional commit via FreeLLMAPI
     ecosystem sync                  -> Backup bank-memory knowledge graph to GitHub
-    ecosystem stats                 -> Show sccache Rust build accelerator stats
+    ecosystem stats [--tokens|--sccache]  -> Show usage/timing stats or scache cache stats
     ecosystem server [start|stop]   -> Manage local FreeLLMAPI server lifecycle
     ecosystem index-memory          -> Generate/query L0/L1/L2 bank-memory indexes
     ecosystem recall <query>        -> Ranked BM25 + recency + usage recall
@@ -106,7 +106,9 @@ def main():
     p_sync.add_argument("--pull-only", action="store_true", help="Apenas puxar atualizações")
 
     # 7. stats
-    subparsers.add_parser("stats", help="Exibir estatísticas do cache de compilação sccache")
+    p_stats = subparsers.add_parser("stats", help="Exibir estatísticas de uso/timing ou cache sccache")
+    p_stats.add_argument("--tokens", action="store_true", help="Mostrar estatísticas de tokens/uso da LLM")
+    p_stats.add_argument("--days", type=int, default=7, help="Período em dias para estatísticas de tokens")
 
     # 8. server
     p_server = subparsers.add_parser("server", help="Gerenciar status do servidor local FreeLLMAPI")
@@ -212,6 +214,12 @@ def main():
         return run_py(SCRIPT_SYNC, sync_args)
 
     elif args.subcommand == "stats":
+        import json
+        import sys
+        from pathlib import Path
+        TOKEN_LOGGER = Path(r"C:\Agentes\agent-toolkit\scripts\token_logger.py")
+        if getattr(args, "tokens", False):
+            return run_py(TOKEN_LOGGER, ["--stats", str(getattr(args, "days", 7))])
         return subprocess.run(["sccache", "--show-stats"], check=False).returncode
 
     elif args.subcommand == "server":
