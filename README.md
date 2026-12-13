@@ -1,21 +1,21 @@
 # Tools (`C:\Agentes\tools`)
 
-Repositório público com os runtimes e binários locais do ecossistema Antigravity:
+Repositório público com os runtimes e a CLI unificada do ecossistema Antigravity:
 
-- `freellmapi/`: roteador local compatível com OpenAI na porta `3001` (preserva cota nativa do Antigravity).
+- `cli-generator/`: CLI unificada `ecosystem.py` (`team`, `recall`, `audit`, `review`, `ratchet`, `net`, `docs`, `scholar`, etc.) e `tailscale_mesh.py`.
+- `freellmapi/`: roteador local compatível com OpenAI na porta `3001`.
 - `omnibridge-mcp/`: servidor MCP para controle ao vivo de AutoCAD, Civil 3D, Revit e QGIS.
-- `bin/`: binários portáteis ArtCraft (`cadcraft`, `wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft`, `photocraft`), distribuídos via GitHub Release `v1.0.0` por excederem 100 MB, `obscura/` (`v0.2.8`, variante padrão com renderização e sem stealth, baixado da release oficial com validação SHA256) e `rust-anything/` (`v5.1.1`, modo CLI-only sem MCP, baixado da release oficial com validação SHA256).
+- `bin/`: pasta local para binários portáteis externos (ArtCraft via Release `v1.0.0`, Obscura, Rust Anything, `fastsh`, conversores DDC — ignorados no Git).
 
-## Instalação completa em um computador novo
+## Instalação em um computador novo
 
-Pré-requisitos no Windows: Git, GitHub CLI autenticado (`gh auth login`), Python 3.11+ e Node.js 20+.
+Pré-requisitos no Windows: Git, GitHub CLI (`gh auth login`), Python 3.12+ e Node.js 22+.
 
 1. **Instalar skills, submódulos e regras (`agent-toolkit`)**:
    ```powershell
    git clone --recurse-submodules https://github.com/zNunSei/agent-toolkit.git C:\Agentes\agent-toolkit
    cd C:\Agentes\agent-toolkit
    powershell -ExecutionPolicy Bypass -File .\setup.ps1
-   git config core.hooksPath .githooks
    ```
 2. **Instalar ferramentas e binários (`tools`)**:
    ```powershell
@@ -23,20 +23,14 @@ Pré-requisitos no Windows: Git, GitHub CLI autenticado (`gh auth login`), Pytho
    cd C:\Agentes\tools
    powershell -ExecutionPolicy Bypass -File .\setup-tools.ps1
    ```
-   *(O `setup-tools.ps1` baixa `artcraft-bin-win-x64.zip` da Release `v1.0.0` para `bin/`, baixa e valida o Obscura `v0.2.8` em `bin/obscura/` e o Rust Anything `v5.1.1` em `bin/rust-anything/` adicionando-os ao `PATH` do usuário, instala `omnibridge-mcp` e prepara o `freellmapi`.)*
-3. **Clonar a memória declarativa opcional (`bank-memory`, privado)**:
+3. **Configurar segredos locais do FreeLLMAPI**:
+   - Crie `C:\Agentes\tools\freellmapi\.env` com `FREELLMAPI_API_KEY=...` (nunca versionado no Git).
+4. **Iniciar e validar**:
    ```powershell
-   git clone https://github.com/zNunSei/bank-memory.git C:\Agentes\bank-memory
-   ```
-4. **Configurar segredos e Google Drive**:
-   - Se `C:\Agentes\tools\freellmapi\.env` não existir, crie-o com `FREELLMAPI_API_KEY=...` antes de iniciar o `FreeLLMAPI` (esse arquivo nunca é salvo no Git).
-   - Autentique os plugins `gdrive`, `gdocs` e `gsheets` no Antigravity se usar pastas pessoais (IDs privados ficam em `bank-memory`).
-5. **Iniciar e validar**:
-   ```powershell
-   python C:\Agentes\agent-toolkit\cli-generator\scripts\ecosystem.py server start
-   python C:\Agentes\agent-toolkit\cli-generator\scripts\ecosystem.py audit
+   python C:\Agentes\tools\cli-generator\scripts\ecosystem.py server start
+   python C:\Agentes\tools\cli-generator\scripts\ecosystem.py audit
    ```
 
-## Licenças de terceiros
+## Licenças
 
-Os componentes integrados mantêm suas licenças originais: `freellmapi` (MIT), `omnibridge-mcp` (MIT), `ArtCraft` (MIT / Apache-2.0), `obscura` e `rust-anything` (conforme releases oficiais).
+`freellmapi` (MIT), `omnibridge-mcp` (MIT) e binários externos em `bin/` mantêm suas respectivas licenças originais.

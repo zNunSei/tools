@@ -9,6 +9,10 @@
 .session_email
 *.pid
 .freellmapi.pid
+*.db
+*.db-shm
+*.db-wal
+freellmapi/server/data/
 
 # Dependencies & caches
 node_modules/
@@ -20,9 +24,17 @@ venv/
 dist/
 build/
 
-# Portable binaries >100MB (distributed via GitHub Release v1.0.0)
+# Third-party plugins & local venvs (installed externally)
+agy-fast/
+agy-powertools/
+txtai/
+
+# Portable binaries >100MB or third-party releases (installed via setup-tools.ps1)
 bin/obscura/
 bin/rust-anything/
+bin/ddc-converters/
+bin/fastsh/
+bin/openconstructiondesign/
 bin/**/*.exe
 bin/**/*.dll
 bin/**/*.onnx

@@ -31,6 +31,7 @@ SKILLS_DIR = Path(r"C:\Agentes\agent-toolkit")
 SCRIPT_AUDIT = SKILLS_DIR / "skill-governor" / "scripts" / "audit_readiness.py"
 SCRIPT_DISTILL = SKILLS_DIR / "memory-engine" / "scripts" / "distill_trajectory.py"
 SCRIPT_INDEX_MEM = SKILLS_DIR / "memory-engine" / "scripts" / "index_memory_tiers.py"
+SCRIPT_SEMANTIC_MEM = SKILLS_DIR / "memory-engine" / "scripts" / "semantic_recall.py"
 SCRIPT_LINT = SKILLS_DIR / "human-writer" / "scripts" / "check_ai_slop.py"
 SCRIPT_DRIFT = SKILLS_DIR / "code-minimalist" / "scripts" / "verify_subagent_drift.py"
 SCRIPT_REVIEW = SKILLS_DIR / "code-minimalist" / "scripts" / "adversarial_review.py"
@@ -41,9 +42,10 @@ SCRIPT_COMMIT = SKILLS_DIR / "git-hygiene" / "scripts" / "smart_commit.py"
 SCRIPT_SYNC = Path(r"C:\Agentes\bank-memory\sync_memory.py")
 SCRIPT_SERVER = SKILLS_DIR / "llm-router" / "scripts" / "ensure_freellmapi.py"
 SCRIPT_AGENT = SKILLS_DIR / "llm-router" / "scripts" / "sdk_agent.py"
-SCRIPT_NET = SKILLS_DIR / "cli-generator" / "scripts" / "tailscale_mesh.py"
-SCRIPT_DOCS = SKILLS_DIR / "web-extractor" / "scripts" / "context7_cli.py"
-SCRIPT_SCHOLAR = SKILLS_DIR / "deep-research" / "scripts" / "scholar_cli.py"
+SCRIPT_NET = Path(r"C:\Agentes\tools\cli-generator\scripts\tailscale_mesh.py")
+SCRIPT_DOCS = SKILLS_DIR / "plugins" / "web-extractor" / "skills" / "web-extractor" / "scripts" / "context7_cli.py"
+SCRIPT_SCHOLAR = SKILLS_DIR / "plugins" / "deep-research" / "skills" / "deep-research" / "scripts" / "scholar_cli.py"
+SCRIPT_TEAM = SKILLS_DIR / "llm-router" / "scripts" / "team_orchestrator.py"
 
 def run_py(script_path: Path, args: list[str]) -> int:
     if not script_path.exists():
@@ -123,9 +125,10 @@ def main():
     # 11. index-memory (L0/L1/L2 progressive bank-memory index)
     subparsers.add_parser("index-memory", help="Gerar/consultar índices L0/L1/L2 do bank-memory")
 
-    # 12. recall (BM25 + recency + local usage memory recall)
-    p_recall = subparsers.add_parser("recall", help="Buscar memórias com ranking BM25, recência e uso local")
+    # 12. recall (BM25 + recency + semantic vector recall)
+    p_recall = subparsers.add_parser("recall", help="Buscar memórias com ranking BM25 ou vetorial (--semantic)")
     p_recall.add_argument("query", nargs="?", default="", help="Termo ou pergunta de busca")
+    p_recall.add_argument("--semantic", action="store_true", help="Usar índice vetorial local (bank-memory + DDC)")
 
     # 13. ratchet (non-regression quality baseline)
     subparsers.add_parser("ratchet", help="Executar catraca de qualidade (.quality-baseline.json)")
@@ -144,6 +147,9 @@ def main():
 
     # 18. evals (Declarative skill evals)
     subparsers.add_parser("evals", add_help=False, help="Validar ou executar evals declarativos das skills")
+
+    # 19. team (Time IA multi-modelo custo zero)
+    subparsers.add_parser("team", add_help=False, help="Orquestrador Time IA (FreeLLMAPI, Ollama, Antigravity)")
 
     args, remaining = parser.parse_known_args()
 
@@ -244,6 +250,8 @@ def main():
         return run_py(SCRIPT_INDEX_MEM, remaining)
 
     elif args.subcommand == "recall":
+        if getattr(args, "semantic", False):
+            return run_py(SCRIPT_SEMANTIC_MEM, [args.query, *remaining])
         return run_py(SCRIPT_INDEX_MEM, ["--recall", args.query, *remaining])
 
     elif args.subcommand == "ratchet":
@@ -263,6 +271,9 @@ def main():
 
     elif args.subcommand == "evals":
         return run_py(SCRIPT_EVALS, remaining)
+
+    elif args.subcommand == "team":
+        return run_py(SCRIPT_TEAM, remaining)
 
     return 0
 
