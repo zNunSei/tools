@@ -25,6 +25,7 @@ dist/
 build/
 
 # Third-party plugins & local venvs (installed externally)
+agx/
 agy-fast/
 agy-powertools/
 txtai/
