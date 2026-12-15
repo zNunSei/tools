@@ -28,7 +28,7 @@ from pathlib import Path
 
 SKILLS_DIR = Path(r"C:\Agentes\agent-toolkit")
 
-SCRIPT_AUDIT = SKILLS_DIR / "skill-governor" / "scripts" / "audit_readiness.py"
+SCRIPT_AUDIT = SKILLS_DIR / "skill-security" / "scripts" / "audit_readiness.py"
 SCRIPT_DISTILL = SKILLS_DIR / "memory-engine" / "scripts" / "distill_trajectory.py"
 SCRIPT_INDEX_MEM = SKILLS_DIR / "memory-engine" / "scripts" / "index_memory_tiers.py"
 SCRIPT_SEMANTIC_MEM = SKILLS_DIR / "memory-engine" / "scripts" / "semantic_recall.py"
@@ -37,7 +37,7 @@ SCRIPT_DRIFT = SKILLS_DIR / "code-minimalist" / "scripts" / "verify_subagent_dri
 SCRIPT_REVIEW = SKILLS_DIR / "code-minimalist" / "scripts" / "adversarial_review.py"
 SCRIPT_COUNCIL = SKILLS_DIR / "code-minimalist" / "scripts" / "council_deliberate.py"
 SCRIPT_RATCHET = SKILLS_DIR / "code-minimalist" / "scripts" / "quality_ratchet.py"
-SCRIPT_EVALS = SKILLS_DIR / "skill-governor" / "scripts" / "run_skill_evals.py"
+SCRIPT_EVALS = SKILLS_DIR / "skill-security" / "scripts" / "run_skill_evals.py"
 SCRIPT_COMMIT = SKILLS_DIR / "git-hygiene" / "scripts" / "smart_commit.py"
 SCRIPT_SYNC = Path(r"C:\Agentes\bank-memory\sync_memory.py")
 SCRIPT_SERVER = SKILLS_DIR / "llm-router" / "scripts" / "ensure_freellmapi.py"

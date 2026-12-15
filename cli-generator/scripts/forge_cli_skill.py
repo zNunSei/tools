@@ -12,8 +12,8 @@ import subprocess
 from pathlib import Path
 
 SKILLS_ROOT = Path(r"C:\Agentes\agent-toolkit")
-FORGE_SCRIPT = SKILLS_ROOT / "skill-governor" / "scripts" / "forge_skill.py"
-AUDIT_SCRIPT = SKILLS_ROOT / "skill-governor" / "scripts" / "audit_with_freellmapi.py"
+FORGE_SCRIPT = SKILLS_ROOT / "skill-security" / "scripts" / "forge_skill.py"
+AUDIT_SCRIPT = SKILLS_ROOT / "skill-security" / "scripts" / "audit_with_freellmapi.py"
 
 CLI_SKILL_TEMPLATE = """---
 name: {name}
@@ -46,7 +46,7 @@ Automate {app_title} operations directly from the shell or agent tool execution 
 
 ## 4. Integração automática (Handoffs)
 - **Execução**: comprimir saídas longas com `rtk` e seguir `code-minimalist`.
-- **Auditoria obrigatória**: validar esta skill com `skill-governor` antes do uso em produção.
+- **Auditoria obrigatória**: validar esta skill com `skill-security` antes do uso em produção.
 - **Versionamento**: finalizar alterações via `git-hygiene`.
 """
 

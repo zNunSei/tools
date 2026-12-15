@@ -32,6 +32,6 @@ python C:\Agentes\agent-toolkit\cli-generator\scripts\desktop_bridge.py zen <url
 ```
 
 ## Integração automática (Handoffs)
-- **Auditoria obrigatória**: toda skill gerada por `forge_cli_skill.py` deve ser auditada por `skill-governor` (`audit_with_freellmapi.py`) antes de entrar em uso.
+- **Auditoria obrigatória**: toda skill gerada por `forge_cli_skill.py` deve ser auditada por `skill-security` (`audit_with_freellmapi.py`) antes de entrar em uso.
 - **Eficiência e código**: aplicar `rtk` nos comandos gerados, manter wrappers enxutos com `code-minimalist` e redigir docs via `human-writer`.
 - **Registro e sincronização**: rodar `setup.ps1` e versionar via `git-hygiene`.
