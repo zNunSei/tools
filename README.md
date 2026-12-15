@@ -5,6 +5,7 @@ Repositório público com os runtimes e a CLI unificada do ecossistema Antigravi
 - `cli-generator/`: CLI unificada `ecosystem.py` (`team`, `recall`, `audit`, `review`, `ratchet`, `net`, `docs`, `scholar`, etc.) e `tailscale_mesh.py`.
 - `freellmapi/`: roteador local compatível com OpenAI na porta `3001`.
 - `agx/`: ponte opcional do Gemini Web (`xsser/agx`, ignorada no Git) expondo gateway OpenAI na porta `18080` para uso prioritário no `FreeLLMAPI`.
+- `gemini-app2api/`: gateway OAuth HTTP/2 e CLI (`gemini-app`, `gemini-gateway`, ignorado no Git) na porta `18989` com pool multi-conta, geração de imagens e resumo de YouTube sem cookies nem MCP.
 - `omnibridge-mcp/`: servidor MCP para controle ao vivo de AutoCAD, Civil 3D, Revit e QGIS.
 - `bin/`: pasta local para binários portáteis externos (ArtCraft via Release `v1.0.0`, Obscura, Rust Anything, `fastsh`, conversores DDC — ignorados no Git).
 

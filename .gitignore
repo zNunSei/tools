@@ -28,6 +28,7 @@ build/
 agx/
 agy-fast/
 agy-powertools/
+gemini-app2api/
 txtai/
 
 # Portable binaries >100MB or third-party releases (installed via setup-tools.ps1)
