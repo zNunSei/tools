@@ -21,9 +21,14 @@ Commands:
     ecosystem scholar [cmd]         -> Search papers & verify citations (OpenAlex/arXiv/Crossref)
 """
 
+import json
+import os
+import socket
+import sqlite3
 import sys
 import argparse
 import subprocess
+import urllib.request
 from pathlib import Path
 
 SKILLS_DIR = Path(r"C:\Agentes\agent-toolkit")
@@ -46,6 +51,81 @@ SCRIPT_NET = Path(r"C:\Agentes\tools\cli-generator\scripts\tailscale_mesh.py")
 SCRIPT_DOCS = SKILLS_DIR / "plugins" / "web-extractor" / "skills" / "web-extractor" / "scripts" / "context7_cli.py"
 SCRIPT_SCHOLAR = SKILLS_DIR / "plugins" / "deep-research" / "skills" / "deep-research" / "scripts" / "scholar_cli.py"
 SCRIPT_TEAM = SKILLS_DIR / "llm-router" / "scripts" / "team_orchestrator.py"
+
+def _probe_http(url: str, timeout: float = 1.5) -> tuple[bool, str]:
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as resp:
+            return (200 <= resp.status < 400), f"HTTP {resp.status}"
+    except Exception as exc:
+        return False, str(exc)[:80]
+
+
+def _probe_tcp(host: str, port: int, timeout: float = 1.0) -> tuple[bool, str]:
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True, f"{host}:{port} aberto"
+    except OSError as exc:
+        return False, str(exc)[:80]
+
+
+def _check_sqlite(db_path: Path) -> tuple[str, str]:
+    if not db_path.exists():
+        return "warn", "ausente"
+    try:
+        con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=2.0)
+        try:
+            row = con.execute("PRAGMA quick_check").fetchone()
+            ok = bool(row and row[0] == "ok")
+            return ("ok" if ok else "fail"), (row[0] if row else "erro")
+        finally:
+            con.close()
+    except sqlite3.Error as exc:
+        return "fail", str(exc)[:80]
+
+
+def run_doctor(as_json: bool = False) -> int:
+    """Check live runtime health: ports, SQLite DBs, hooks, and SOPS/Age keys."""
+    checks: list[dict[str, str]] = []
+
+    ok_llm, det_llm = _probe_http("http://127.0.0.1:3001/health")
+    if not ok_llm:
+        ok_llm, det_llm = _probe_http("http://127.0.0.1:3001/v1/models")
+    checks.append({"name": "FreeLLMAPI (:3001)", "status": "ok" if ok_llm else "warn", "detail": det_llm})
+
+    ok_agx, det_agx = _probe_tcp("127.0.0.1", 18080)
+    checks.append({"name": "agx (:18080)", "status": "ok" if ok_agx else "warn", "detail": det_agx})
+
+    ok_oll, det_oll = _probe_http("http://127.0.0.1:11434/api/tags")
+    checks.append({"name": "Ollama (:11434)", "status": "ok" if ok_oll else "warn", "detail": det_oll})
+
+    for label, dbp in (
+        ("tokens.db", Path(r"C:\Agentes\monitoring\token-tracker\tokens.db")),
+        ("team_state.db", Path(r"C:\Agentes\monitoring\orchestrator\team_state.db")),
+        ("freeapi.db", Path(r"C:\Agentes\tools\freellmapi\server\data\freeapi.db")),
+    ):
+        st, det = _check_sqlite(dbp)
+        checks.append({"name": f"SQLite {label}", "status": st, "detail": det})
+
+    hooks_ok = (SKILLS_DIR / ".agents" / "hooks.json").is_file()
+    sops_ok = (SKILLS_DIR / ".sops.yaml").is_file()
+    age_candidates = [
+        Path(os.environ.get("SOPS_AGE_KEY_FILE", "")) if os.environ.get("SOPS_AGE_KEY_FILE") else None,
+        Path.home() / ".config" / "sops" / "age" / "keys.txt",
+        Path(os.environ.get("APPDATA", "")) / "sops" / "age" / "keys.txt" if os.environ.get("APPDATA") else None,
+    ]
+    age_ok = bool(os.environ.get("SOPS_AGE_KEY")) or any(p and p.is_file() for p in age_candidates)
+    checks.append({"name": "Hooks (.agents/hooks.json)", "status": "ok" if hooks_ok else "fail", "detail": "presente" if hooks_ok else "ausente"})
+    checks.append({"name": "SOPS + Age", "status": "ok" if (sops_ok and age_ok) else "warn", "detail": f"sops={sops_ok}, age_key={age_ok}"})
+
+    has_fail = any(c["status"] == "fail" for c in checks)
+    if as_json:
+        print(json.dumps({"ok": not has_fail, "checks": checks}, indent=2, ensure_ascii=False))
+    else:
+        for c in checks:
+            tag = {"ok": "[OK]  ", "warn": "[WARN]", "fail": "[FAIL]"}[c["status"]]
+            print(f"{tag} {c['name']:<28} {c['detail']}")
+    return 1 if has_fail else 0
+
 
 def run_py(script_path: Path, args: list[str]) -> int:
     if not script_path.exists():
@@ -150,6 +230,10 @@ def main():
 
     # 19. team (Time IA multi-modelo custo zero)
     subparsers.add_parser("team", add_help=False, help="Orquestrador Time IA (FreeLLMAPI, Ollama, Antigravity)")
+
+    # 20. doctor (Live runtime health check)
+    p_doctor = subparsers.add_parser("doctor", help="Verificar saúde do runtime vivo (portas, SQLite, hooks, Age/SOPS)")
+    p_doctor.add_argument("--json", action="store_true", help="Saída em formato JSON")
 
     args, remaining = parser.parse_known_args()
 
@@ -274,6 +358,9 @@ def main():
 
     elif args.subcommand == "team":
         return run_py(SCRIPT_TEAM, remaining)
+
+    elif args.subcommand == "doctor":
+        return run_doctor(as_json=args.json)
 
     return 0
 
