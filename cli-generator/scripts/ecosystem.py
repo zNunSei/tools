@@ -235,6 +235,9 @@ def main():
     p_doctor = subparsers.add_parser("doctor", help="Verificar saúde do runtime vivo (portas, SQLite, hooks, Age/SOPS)")
     p_doctor.add_argument("--json", action="store_true", help="Saída em formato JSON")
 
+    # 21. graph-obsidian (Grafo de skills e plugins no Obsidian)
+    subparsers.add_parser("graph-obsidian", help="Gerar grafo [[wikilinks]] de skills e plugins em bank-memory/ecosystem-graph")
+
     args, remaining = parser.parse_known_args()
 
     if not args.subcommand:
@@ -361,6 +364,9 @@ def main():
 
     elif args.subcommand == "doctor":
         return run_doctor(as_json=args.json)
+
+    elif args.subcommand == "graph-obsidian":
+        return run_py(SKILLS_DIR / "scripts" / "generate_obsidian_graph.py", [])
 
     return 0
 
