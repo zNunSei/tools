@@ -51,6 +51,9 @@ SCRIPT_NET = Path(r"C:\Agentes\tools\cli-generator\scripts\tailscale_mesh.py")
 SCRIPT_DOCS = SKILLS_DIR / "plugins" / "web-extractor" / "skills" / "web-extractor" / "scripts" / "context7_cli.py"
 SCRIPT_SCHOLAR = SKILLS_DIR / "plugins" / "deep-research" / "skills" / "deep-research" / "scripts" / "scholar_cli.py"
 SCRIPT_TEAM = SKILLS_DIR / "llm-router" / "scripts" / "team_orchestrator.py"
+SCRIPT_QUICK_AUDIT = SKILLS_DIR / "scripts" / "audit_ecosystem.py"
+SCRIPT_OBSIDIAN_GRAPH = SKILLS_DIR / "scripts" / "generate_obsidian_graph.py"
+SCRIPT_CURATE = SKILLS_DIR / "memory-engine" / "scripts" / "curate_skills.py"
 
 def _probe_http(url: str, timeout: float = 1.5) -> tuple[bool, str]:
     try:
@@ -101,12 +104,13 @@ def run_doctor(as_json: bool = False) -> int:
     for label, dbp in (
         ("tokens.db", Path(r"C:\Agentes\monitoring\token-tracker\tokens.db")),
         ("team_state.db", Path(r"C:\Agentes\monitoring\orchestrator\team_state.db")),
+        ("semantic.db", Path(r"C:\Agentes\monitoring\memory-index\semantic.db")),
         ("freeapi.db", Path(r"C:\Agentes\tools\freellmapi\server\data\freeapi.db")),
     ):
         st, det = _check_sqlite(dbp)
         checks.append({"name": f"SQLite {label}", "status": st, "detail": det})
 
-    hooks_ok = (SKILLS_DIR / ".agents" / "hooks.json").is_file()
+    hooks_ok = (Path.home() / ".gemini" / "config" / "hooks.json").is_file() or (SKILLS_DIR / ".agents" / "hooks.json").is_file()
     sops_ok = (SKILLS_DIR / ".sops.yaml").is_file()
     age_candidates = [
         Path(os.environ.get("SOPS_AGE_KEY_FILE", "")) if os.environ.get("SOPS_AGE_KEY_FILE") else None,
@@ -189,8 +193,8 @@ def main():
 
     # 7. stats
     p_stats = subparsers.add_parser("stats", help="Exibir estatísticas de uso/timing ou cache sccache")
-    p_stats.add_argument("--tokens", action="store_true", help="Mostrar estatísticas de tokens/uso da LLM")
-    p_stats.add_argument("--days", type=int, default=7, help="Período em dias para estatísticas de tokens")
+    p_stats.add_argument("--tokens", "--usage", dest="tokens", action="store_true", help="Mostrar telemetria unificada (tokens.db + freeapi.db + transcripts)")
+    p_stats.add_argument("--days", type=int, default=7, help="Período em dias para estatísticas de uso")
 
     # 8. server
     p_server = subparsers.add_parser("server", help="Gerenciar status do servidor local FreeLLMAPI")
@@ -237,6 +241,10 @@ def main():
 
     # 21. graph-obsidian (Grafo de skills e plugins no Obsidian)
     subparsers.add_parser("graph-obsidian", help="Gerar grafo [[wikilinks]] de skills e plugins em bank-memory/ecosystem-graph")
+
+    # 22. maintain (Rotina completa de manutenção semanal do ecossistema)
+    p_maint = subparsers.add_parser("maintain", help="Executar manutenção do ecossistema (audit, index-memory, graph-obsidian, semantic rebuild e curadoria opcional)")
+    p_maint.add_argument("--curate", action="store_true", help="Rodar curadoria de trajetórias (custo zero via FreeLLMAPI) gerando propostas no inbox/")
 
     args, remaining = parser.parse_known_args()
 
@@ -366,7 +374,26 @@ def main():
         return run_doctor(as_json=args.json)
 
     elif args.subcommand == "graph-obsidian":
-        return run_py(SKILLS_DIR / "scripts" / "generate_obsidian_graph.py", [])
+        return run_py(SCRIPT_OBSIDIAN_GRAPH, [])
+
+    elif args.subcommand == "maintain":
+        steps = [
+            ("Auditoria rápida", SCRIPT_QUICK_AUDIT, ["--quick"]),
+            ("Índices L0/L1 (bank-memory)", SCRIPT_INDEX_MEM, []),
+            ("Grafo Obsidian (3 anéis)", SCRIPT_OBSIDIAN_GRAPH, []),
+            ("Validação de wikilinks", SCRIPT_INDEX_MEM, ["--check-links"]),
+            ("Reconstrução semantic.db", SCRIPT_SEMANTIC_MEM, ["--rebuild"]),
+        ]
+        if getattr(args, "curate", False):
+            steps.append(("Curadoria de skills (inbox/)", SCRIPT_CURATE, []))
+        overall = 0
+        for label, script, sargs in steps:
+            print(f"\n=== [maintain] {label} ===")
+            rc = run_py(script, sargs)
+            if rc != 0:
+                print(f"[WARN] Etapa '{label}' retornou código {rc}", file=sys.stderr)
+                overall = rc
+        return overall
 
     return 0
 
