@@ -31,12 +31,9 @@ agy-powertools/
 gemini-app2api/
 txtai/
 
-# Portable binaries >100MB or third-party releases (installed via setup-tools.ps1)
-bin/obscura/
-bin/rust-anything/
-bin/ddc-converters/
-bin/fastsh/
-bin/openconstructiondesign/
+# Portable binaries & bundled runtimes (installed externally or via setup-tools.ps1)
+freellmapi/.tools/
+bin/*/
 bin/**/*.exe
 bin/**/*.dll
 bin/**/*.onnx
