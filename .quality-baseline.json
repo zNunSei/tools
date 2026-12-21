@@ -1,0 +1,15 @@
+{
+  "metrics": {
+    "always_on_oversized": 0,
+    "debt_markers": 0,
+    "empty_catches": 0,
+    "oversized_files": 0,
+    "python_syntax_errors": 0,
+    "skill_broken_refs": 0
+  },
+  "schema_version": 1,
+  "scopes": [
+    "cli-generator/scripts"
+  ],
+  "updated_at": "2026-12-21 18:31:09"
+}
