@@ -19,6 +19,7 @@ Commands:
     ecosystem net [cmd]             -> Manage private Tailscale Serve & Taildrop
     ecosystem docs [cmd]            -> Query versioned library docs (Context7 CLI)
     ecosystem scholar [cmd]         -> Search papers & verify citations (OpenAlex/arXiv/Crossref)
+    ecosystem cockpit [--open]      -> Build self-contained read-only monitoring cockpit HTML
 """
 
 import json
@@ -54,6 +55,7 @@ SCRIPT_TEAM = SKILLS_DIR / "llm-router" / "scripts" / "team_orchestrator.py"
 SCRIPT_QUICK_AUDIT = SKILLS_DIR / "scripts" / "audit_ecosystem.py"
 SCRIPT_OBSIDIAN_GRAPH = SKILLS_DIR / "scripts" / "generate_obsidian_graph.py"
 SCRIPT_CURATE = SKILLS_DIR / "memory-engine" / "scripts" / "curate_skills.py"
+SCRIPT_COCKPIT = Path(__file__).resolve().parent / "build_cockpit.py"
 
 def _probe_http(url: str, timeout: float = 1.5) -> tuple[bool, str]:
     try:
@@ -246,6 +248,10 @@ def main():
     p_maint = subparsers.add_parser("maintain", help="Executar manutenção do ecossistema (audit, index-memory, graph-obsidian, semantic rebuild e curadoria opcional)")
     p_maint.add_argument("--curate", action="store_true", help="Rodar curadoria de trajetórias (custo zero via FreeLLMAPI) gerando propostas no inbox/")
 
+    # 23. cockpit (Painel HTML autocontido somente-leitura)
+    p_cockpit = subparsers.add_parser("cockpit", help="Gerar cockpit HTML autocontido em C:\\Agentes\\monitoring\\cockpit.html")
+    p_cockpit.add_argument("--open", action="store_true", help="Abrir o cockpit no navegador após gerar")
+
     args, remaining = parser.parse_known_args()
 
     if not args.subcommand:
@@ -394,6 +400,10 @@ def main():
                 print(f"[WARN] Etapa '{label}' retornou código {rc}", file=sys.stderr)
                 overall = rc
         return overall
+
+    elif args.subcommand == "cockpit":
+        cockpit_args = ["--open"] if args.open else []
+        return run_py(SCRIPT_COCKPIT, cockpit_args + remaining)
 
     return 0
 
