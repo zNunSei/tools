@@ -20,6 +20,8 @@ Commands:
     ecosystem docs [cmd]            -> Query versioned library docs (Context7 CLI)
     ecosystem scholar [cmd]         -> Search papers & verify citations (OpenAlex/arXiv/Crossref)
     ecosystem cockpit [--open]      -> Build self-contained read-only monitoring cockpit HTML
+    ecosystem impact [--repo <p>]   -> Map git diff blast radius via codebase-memory-mcp CLI
+    ecosystem trace <sym> [--repo]  -> Trace call/data/infra path via codebase-memory-mcp CLI
 """
 
 import json
@@ -56,6 +58,41 @@ SCRIPT_QUICK_AUDIT = SKILLS_DIR / "scripts" / "audit_ecosystem.py"
 SCRIPT_OBSIDIAN_GRAPH = SKILLS_DIR / "scripts" / "generate_obsidian_graph.py"
 SCRIPT_CURATE = SKILLS_DIR / "memory-engine" / "scripts" / "curate_skills.py"
 SCRIPT_COCKPIT = Path(__file__).resolve().parent / "build_cockpit.py"
+BIN_CBM = Path(r"C:\Agentes\tools\bin\codebase-memory-mcp.exe")
+
+
+def _resolve_cbm_project(repo_path: Path, reindex: bool = False) -> tuple[str | None, int]:
+    if not BIN_CBM.is_file():
+        print(f"Erro: binário não encontrado em {BIN_CBM}", file=sys.stderr)
+        return None, 1
+    target_norm = str(repo_path.resolve()).replace("\\", "/").rstrip("/").lower()
+    proc = subprocess.run(
+        [str(BIN_CBM), "cli", "--quiet", "list_projects", "--format", "json"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    if proc.returncode == 0 and proc.stdout.strip():
+        try:
+            for proj in json.loads(proc.stdout).get("projects", []):
+                if proj.get("root_path", "").replace("\\", "/").rstrip("/").lower() == target_norm:
+                    if reindex:
+                        subprocess.run(
+                            [str(BIN_CBM), "cli", "--quiet", "index_repository", "--repo-path", str(repo_path.resolve())],
+                            check=False,
+                        )
+                    return proj["name"], 0
+        except json.JSONDecodeError:
+            pass
+    idx = subprocess.run(
+        [str(BIN_CBM), "cli", "--quiet", "index_repository", "--repo-path", str(repo_path.resolve())],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    if idx.returncode != 0:
+        print(idx.stderr or idx.stdout, file=sys.stderr)
+        return None, idx.returncode
+    try:
+        return json.loads(idx.stdout).get("project"), 0
+    except json.JSONDecodeError:
+        return None, 1
 
 def _probe_http(url: str, timeout: float = 1.5) -> tuple[bool, str]:
     try:
@@ -252,6 +289,24 @@ def main():
     p_cockpit = subparsers.add_parser("cockpit", help="Gerar cockpit HTML autocontido em C:\\Agentes\\monitoring\\cockpit.html")
     p_cockpit.add_argument("--open", action="store_true", help="Abrir o cockpit no navegador após gerar")
 
+    # 24. impact (Blast radius do git diff via codebase-memory-mcp CLI)
+    p_impact = subparsers.add_parser("impact", help="Mapear blast radius de mudanças git via codebase-memory-mcp CLI")
+    p_impact.add_argument("--repo", default=".", help="Caminho do repositório")
+    p_impact.add_argument("--scope", choices=["files", "impact", "tests"], default="impact", help="Escopo da análise")
+    p_impact.add_argument("--base-branch", default=None, help="Branch base para comparação")
+    p_impact.add_argument("--reindex", action="store_true", help="Reindexar repositório antes da análise")
+    p_impact.add_argument("--json", action="store_true", help="Saída em formato JSON")
+
+    # 25. trace (Rastreamento de chamadas/fluxo/infra via codebase-memory-mcp CLI)
+    p_trace = subparsers.add_parser("trace", help="Rastrear caminhos de chamada, dados ou infra via codebase-memory-mcp CLI")
+    p_trace.add_argument("symbol", help="Nome da função ou símbolo alvo")
+    p_trace.add_argument("--repo", default=".", help="Caminho do repositório")
+    p_trace.add_argument("--direction", choices=["inbound", "outbound", "both"], default="both")
+    p_trace.add_argument("--mode", choices=["calls", "data_flow", "cross_service", "topology", "deploy", "run"], default="calls")
+    p_trace.add_argument("--depth", type=int, default=3)
+    p_trace.add_argument("--reindex", action="store_true", help="Reindexar repositório antes de rastrear")
+    p_trace.add_argument("--json", action="store_true", help="Saída em formato JSON")
+
     args, remaining = parser.parse_known_args()
 
     if not args.subcommand:
@@ -321,9 +376,6 @@ def main():
         return run_py(SCRIPT_SYNC, sync_args)
 
     elif args.subcommand == "stats":
-        import json
-        import sys
-        from pathlib import Path
         TOKEN_LOGGER = Path(r"C:\Agentes\agent-toolkit\scripts\token_logger.py")
         if getattr(args, "tokens", False):
             return run_py(TOKEN_LOGGER, ["--stats", str(getattr(args, "days", 7))])
@@ -404,6 +456,30 @@ def main():
     elif args.subcommand == "cockpit":
         cockpit_args = ["--open"] if args.open else []
         return run_py(SCRIPT_COCKPIT, cockpit_args + remaining)
+
+    elif args.subcommand == "impact":
+        proj, rc = _resolve_cbm_project(Path(args.repo), reindex=args.reindex)
+        if rc != 0 or not proj:
+            return rc or 1
+        cmd = [str(BIN_CBM), "cli", "--quiet", "detect_changes", "--project", proj, "--scope", args.scope]
+        if args.base_branch:
+            cmd.extend(["--base-branch", args.base_branch])
+        if args.json:
+            cmd.extend(["--format", "json"])
+        return subprocess.run(cmd + remaining, check=False).returncode
+
+    elif args.subcommand == "trace":
+        proj, rc = _resolve_cbm_project(Path(args.repo), reindex=args.reindex)
+        if rc != 0 or not proj:
+            return rc or 1
+        cmd = [
+            str(BIN_CBM), "cli", "--quiet", "trace_path",
+            "--project", proj, "--function-name", args.symbol,
+            "--direction", args.direction, "--mode", args.mode, "--depth", str(args.depth),
+        ]
+        if args.json:
+            cmd.extend(["--format", "json"])
+        return subprocess.run(cmd + remaining, check=False).returncode
 
     return 0
 
