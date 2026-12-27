@@ -136,6 +136,43 @@ if (-not ($SessionPathEntries | Where-Object { $_.TrimEnd("\").Equals($RustAnyth
     $env:Path = "$env:Path;$RustAnythingDir"
 }
 
+# 1d. Baixar codebase-memory-mcp CLI (v0.13.0, modo CLI-only sem MCP)
+$CbmVersion = "v0.13.0"
+$CbmUrl = "https://github.com/DeusData/codebase-memory-mcp/releases/download/v0.13.0/codebase-memory-mcp-windows-amd64.zip"
+$CbmExpectedSha256 = "8b73424bf60e94f74ab8a87476d69f999c6285400ef9e3e42cf391e7ad5f5f1e"
+$CbmExe = Join-Path $ToolsDir "bin\codebase-memory-mcp.exe"
+
+if (-not (Test-Path $CbmExe)) {
+    Write-Host "Baixando codebase-memory-mcp $CbmVersion (Windows x64, CLI-only)..." -ForegroundColor Yellow
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $ProgressPreference = "SilentlyContinue"
+    $CbmZip = Join-Path $env:TEMP "codebase-memory-mcp-$CbmVersion-windows.zip"
+    $CbmTmp = Join-Path $env:TEMP "codebase-memory-mcp-$CbmVersion-extract"
+    try {
+        Invoke-WebRequest -Uri $CbmUrl -OutFile $CbmZip -UseBasicParsing
+        $ActualSha256 = (Get-FileHash -Path $CbmZip -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($ActualSha256 -ne $CbmExpectedSha256) {
+            throw "Falha na verificação SHA256 do codebase-memory-mcp. Esperado: $CbmExpectedSha256 | Obtido: $ActualSha256"
+        }
+        if (Test-Path $CbmTmp) { Remove-Item $CbmTmp -Recurse -Force }
+        Expand-Archive -Path $CbmZip -DestinationPath $CbmTmp -Force
+        $FoundExe = Get-ChildItem -Path $CbmTmp -Recurse -Filter "codebase-memory-mcp.exe" | Select-Object -First 1
+        if (-not $FoundExe) {
+            throw "codebase-memory-mcp.exe não encontrado após extração"
+        }
+        $BinDir = Join-Path $ToolsDir "bin"
+        if (-not (Test-Path $BinDir)) { New-Item -ItemType Directory -Path $BinDir -Force | Out-Null }
+        Copy-Item -Path $FoundExe.FullName -Destination $CbmExe -Force
+        Unblock-File -Path $CbmExe -ErrorAction SilentlyContinue
+        Write-Host "  [OK] codebase-memory-mcp $CbmVersion instalado e verificado (SHA256)." -ForegroundColor Green
+    } finally {
+        Remove-Item $CbmZip -Force -ErrorAction SilentlyContinue
+        Remove-Item $CbmTmp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+} else {
+    Write-Host "  [OK] codebase-memory-mcp já presente em $CbmExe." -ForegroundColor DarkGray
+}
+
 # 2. Instalar OmniBridge MCP
 Write-Host "Instalando omnibridge-mcp..." -ForegroundColor Yellow
 pip install -e (Join-Path $ToolsDir "omnibridge-mcp") --quiet

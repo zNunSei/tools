@@ -159,6 +159,11 @@ def run_doctor(as_json: bool = False) -> int:
     age_ok = bool(os.environ.get("SOPS_AGE_KEY")) or any(p and p.is_file() for p in age_candidates)
     checks.append({"name": "Hooks (.agents/hooks.json)", "status": "ok" if hooks_ok else "fail", "detail": "presente" if hooks_ok else "ausente"})
     checks.append({"name": "SOPS + Age", "status": "ok" if (sops_ok and age_ok) else "warn", "detail": f"sops={sops_ok}, age_key={age_ok}"})
+    checks.append({
+        "name": "codebase-memory-mcp (CLI)",
+        "status": "ok" if BIN_CBM.is_file() else "warn",
+        "detail": str(BIN_CBM) if BIN_CBM.is_file() else "ausente (rode setup-tools.ps1)",
+    })
 
     has_fail = any(c["status"] == "fail" for c in checks)
     if as_json:
