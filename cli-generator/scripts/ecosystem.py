@@ -16,7 +16,6 @@ Commands:
     ecosystem index-memory          -> Generate/query L0/L1/L2 bank-memory indexes
     ecosystem recall <query>        -> Ranked BM25 + recency + usage recall
     ecosystem ratchet [--repo <p>]  -> Enforce non-regression quality baseline
-    ecosystem net [cmd]             -> Manage private Tailscale Serve & Taildrop
     ecosystem docs [cmd]            -> Query versioned library docs (Context7 CLI)
     ecosystem scholar [cmd]         -> Search papers & verify citations (OpenAlex/arXiv/Crossref)
     ecosystem cockpit [--open]      -> Build self-contained read-only monitoring cockpit HTML
@@ -50,7 +49,6 @@ SCRIPT_COMMIT = SKILLS_DIR / "git-hygiene" / "scripts" / "smart_commit.py"
 SCRIPT_SYNC = Path(r"C:\Agentes\bank-memory\sync_memory.py")
 SCRIPT_SERVER = SKILLS_DIR / "llm-router" / "scripts" / "ensure_freellmapi.py"
 SCRIPT_AGENT = SKILLS_DIR / "llm-router" / "scripts" / "sdk_agent.py"
-SCRIPT_NET = Path(r"C:\Agentes\tools\cli-generator\scripts\tailscale_mesh.py")
 SCRIPT_DOCS = SKILLS_DIR / "plugins" / "web-extractor" / "skills" / "web-extractor" / "scripts" / "context7_cli.py"
 SCRIPT_SCHOLAR = SKILLS_DIR / "plugins" / "deep-research" / "skills" / "deep-research" / "scripts" / "scholar_cli.py"
 SCRIPT_TEAM = SKILLS_DIR / "llm-router" / "scripts" / "team_orchestrator.py"
@@ -261,9 +259,6 @@ def main():
     # 13. ratchet (non-regression quality baseline)
     subparsers.add_parser("ratchet", help="Executar catraca de qualidade (.quality-baseline.json)")
 
-    # 14. net (private Tailscale Serve & Taildrop)
-    subparsers.add_parser("net", help="Gerenciar rede privada Tailscale (status, expose, unexpose, send, receive)")
-
     # 15. docs (Context7 CLI-First)
     subparsers.add_parser("docs", add_help=False, help="Consultar documentação versionada de bibliotecas via Context7 CLI")
 
@@ -414,9 +409,6 @@ def main():
 
     elif args.subcommand == "ratchet":
         return run_py(SCRIPT_RATCHET, remaining)
-
-    elif args.subcommand == "net":
-        return run_py(SCRIPT_NET, remaining)
 
     elif args.subcommand == "docs":
         return run_py(SCRIPT_DOCS, remaining)

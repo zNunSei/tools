@@ -2,7 +2,7 @@
 
 Repositório público com os runtimes e a CLI unificada do ecossistema Antigravity:
 
-- `cli-generator/`: CLI unificada `ecosystem.py` (`audit`, `doctor`, `maintain`, `graph-obsidian`, `stats --usage`, `team`, `recall`, `review`, `ratchet`, `net`, `docs`, `scholar`) e `tailscale_mesh.py`.
+- `cli-generator/`: CLI unificada `ecosystem.py` (`audit`, `doctor`, `maintain`, `graph-obsidian`, `stats --usage`, `team`, `recall`, `review`, `ratchet`, `docs`, `scholar`).
 - `freellmapi/`: roteador local compatível com OpenAI na porta `3001`.
 - `agx/`: ponte opcional do Gemini Web (`xsser/agx`, ignorada no Git) expondo gateway OpenAI na porta `18080` para uso prioritário no `FreeLLMAPI`.
 - `gemini-app2api/`: gateway OAuth HTTP/2, CLI (`gemini-app`, `gemini-gateway`) e base do plugin `agy-gemini-app` (`agy-gemini-app_mcp`, instalado em `~/.gemini/config/plugins/agy-gemini-app`), ignorado no Git.
