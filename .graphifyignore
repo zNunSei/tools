@@ -1,0 +1,4 @@
+# --- code-graph census ---
+package-lock.json
+**/fixtures/
+**/__snapshots__/

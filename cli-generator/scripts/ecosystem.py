@@ -56,7 +56,34 @@ SCRIPT_QUICK_AUDIT = SKILLS_DIR / "scripts" / "audit_ecosystem.py"
 SCRIPT_OBSIDIAN_GRAPH = SKILLS_DIR / "scripts" / "generate_obsidian_graph.py"
 SCRIPT_CURATE = SKILLS_DIR / "memory-engine" / "scripts" / "curate_skills.py"
 SCRIPT_COCKPIT = Path(__file__).resolve().parent / "build_cockpit.py"
+SCRIPT_GRAPHIFY_RUNNER = SKILLS_DIR / "plugins" / "dev-suite" / "themes" / "dev-arquitetura" / "skills" / "code-graph" / "scripts" / "graphify_runner.py"
 BIN_CBM = Path(r"C:\Agentes\tools\bin\codebase-memory-mcp.exe")
+
+
+def _reindex_cbm_projects() -> int:
+    if not BIN_CBM.is_file():
+        print(f"[WARN] codebase-memory-mcp não encontrado em {BIN_CBM}", file=sys.stderr)
+        return 0
+    proc = subprocess.run(
+        [str(BIN_CBM), "cli", "--quiet", "list_projects", "--format", "json"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return proc.returncode
+    projects = json.loads(proc.stdout).get("projects", [])
+    rc_all = 0
+    for proj in projects:
+        root = proj.get("root_path", "")
+        if not root or not Path(root).is_dir():
+            continue
+        print(f"  [code-graph] Reindexando (--mode moderate): {root}")
+        r = subprocess.run(
+            [str(BIN_CBM), "cli", "--quiet", "index_repository", "--repo-path", root, "--mode", "moderate"],
+            check=False,
+        )
+        if r.returncode != 0:
+            rc_all = r.returncode
+    return rc_all
 
 
 def _resolve_cbm_project(repo_path: Path, reindex: bool = False) -> tuple[str | None, int]:
@@ -307,6 +334,12 @@ def main():
     p_trace.add_argument("--reindex", action="store_true", help="Reindexar repositório antes de rastrear")
     p_trace.add_argument("--json", action="store_true", help="Saída em formato JSON")
 
+    # 26. census (Censo pré-indexação de código/fixtures/generated e .graphifyignore)
+    p_census = subparsers.add_parser("census", help="Classificar arquivos (código/fixtures/generated) e sugerir exclusões em .graphifyignore")
+    p_census.add_argument("--repo", default=".", help="Caminho do repositório")
+    p_census.add_argument("--write", action="store_true", help="Gravar exclusões recomendadas em .graphifyignore")
+    p_census.add_argument("--json", action="store_true", help="Saída em formato JSON")
+
     args, remaining = parser.parse_known_args()
 
     if not args.subcommand:
@@ -448,6 +481,11 @@ def main():
             if rc != 0:
                 print(f"[WARN] Etapa '{label}' retornou código {rc}", file=sys.stderr)
                 overall = rc
+        print("\n=== [maintain] Reindexação code-graph (moderate) ===")
+        rc_cbm = _reindex_cbm_projects()
+        if rc_cbm != 0:
+            print(f"[WARN] Etapa 'code-graph' retornou código {rc_cbm}", file=sys.stderr)
+            overall = rc_cbm
         return overall
 
     elif args.subcommand == "cockpit":
@@ -477,6 +515,14 @@ def main():
         if args.json:
             cmd.extend(["--format", "json"])
         return subprocess.run(cmd + remaining, check=False).returncode
+
+    elif args.subcommand == "census":
+        c_args = ["census", args.repo]
+        if args.write:
+            c_args.append("--write")
+        if args.json:
+            c_args.append("--json")
+        return run_py(SCRIPT_GRAPHIFY_RUNNER, c_args + remaining)
 
     return 0
 
